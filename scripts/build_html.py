@@ -71,10 +71,12 @@ h1{margin:12px 0 8px;font-size:34px;line-height:1.25;letter-spacing:-.02em}
 
 /* tabs */
 nav.tabs{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
-.tabbar{display:flex;gap:4px;padding:0}
+.tabbar{display:flex;gap:4px;padding:0;overflow-x:auto;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
 .tabbar button{
   appearance:none;background:none;border:0;border-bottom:2px solid transparent;
-  padding:14px 18px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;
+  padding:14px 16px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;
+  flex:none;white-space:nowrap;
 }
 .tabbar button:hover{color:var(--ink)}
 .tabbar button.active{color:var(--brand);border-bottom-color:var(--brand)}
@@ -355,6 +357,42 @@ table.rank td.dom{color:var(--muted);font-size:12.5px;line-height:1.5}
   border:1px solid var(--line);background:var(--card);color:var(--brand);cursor:pointer}
 .bullet .copy:hover{border-color:var(--brand)}
 .empty{padding:40px;text-align:center;color:var(--muted)}
+/* ---- 14 天学习计划 ---- */
+.plan-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow);margin:6px 0 10px}
+.plan-bar{flex:1;min-width:180px;height:9px;border-radius:999px;background:var(--soft);overflow:hidden}
+.plan-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--brand),#a855f7);transition:width .25s}
+.plan-pct{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.plan-pct b{color:var(--ink)}
+.plan-reset,.plan-go{font:inherit;font-size:12.5px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.plan-reset:hover{color:var(--t3);border-color:var(--t3)}
+.plan-go{color:var(--brand);border-color:var(--brand);text-decoration:none;display:inline-block}
+.plan-go:hover{text-decoration:none;background:var(--soft)}
+.plan-jump{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
+.plan-jump a{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--muted);background:var(--card)}
+.plan-jump a:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
+.plan{display:grid;gap:14px}
+.pday{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;scroll-margin-top:70px}
+.pday>header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 18px;background:var(--soft);border-bottom:1px solid var(--line)}
+.pday>header h3{margin:0;font-size:15px;flex:1;min-width:140px}
+.pd-n{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);font-weight:700}
+.pd-meta{font-size:12px;color:var(--muted)}
+.pd-count{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 8px;background:var(--card);font-variant-numeric:tabular-nums}
+.pday.done>header{background:color-mix(in srgb,var(--t0) 8%,var(--card))}
+.pday.done .pd-count{color:var(--t0);border-color:var(--t0)}
+.pd-focus{margin:0;padding:10px 18px 4px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.pitems{list-style:none;margin:0;padding:4px 0 8px}
+.pitem{display:flex;align-items:center;gap:10px;padding:6px 18px;font-size:13.5px;line-height:1.5}
+.pitem:hover{background:var(--soft)}
+.pi-l{display:flex;align-items:center;gap:9px;flex:1;min-width:0;cursor:pointer}
+.pi-l input{margin:0;flex:none;accent-color:var(--brand)}
+.pi-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pitem input:checked+.pi-t{color:var(--muted);text-decoration:line-through}
+.pstar{font-style:normal;margin-right:2px}
+.pi-x{display:flex;gap:10px;flex:none;font-size:12px}
+.pi-x a{color:var(--brand)}
+.pi-note{color:var(--muted)!important}
+.plock{font-size:10.5px;color:var(--t1);border:1px solid var(--t1);border-radius:999px;padding:0 6px;flex:none}
+@media (max-width:860px){.pi-t{white-space:normal}.pitem{align-items:flex-start}.pi-x{margin-top:2px}}
 """
 
 JS = r"""
@@ -362,6 +400,7 @@ const tabs=[...document.querySelectorAll('.tabbar button')];
 const secs={list:document.getElementById('tab-list'),req:document.getElementById('tab-req')};
 const _rs=document.getElementById('tab-resume'); if(_rs) secs.resume=_rs;
 const _al=document.getElementById('tab-algo'); if(_al) secs.algo=_al;
+const _pl=document.getElementById('tab-plan'); if(_pl) secs.plan=_pl;
 const _go=document.getElementById('tab-go'); if(_go) secs.go=_go;
 const _nb=document.getElementById('tab-notes'); if(_nb) secs.notes=_nb;
 function showTab(name,scroll){
@@ -374,8 +413,12 @@ tabs.forEach(b=>b.addEventListener('click',()=>{
   showTab(b.dataset.tab,true);
   history.replaceState(null,'','#'+b.dataset.tab);
 }));
+window.addEventListener('hashchange',()=>{
+  const h=(location.hash||'').replace('#','');
+  if(['list','req','algo','plan','go','notes','resume'].includes(h)) showTab(h,true);
+});
 const H=((location.hash||'').replace('#',''));
-showTab(['list','req','algo','go','notes','resume'].includes(H)?H:'list',false);
+showTab(['list','req','algo','plan','go','notes','resume'].includes(H)?H:'list',false);
 
 const q=document.getElementById('q');
 const goOnly=document.getElementById('goOnly');
@@ -955,6 +998,7 @@ def main():
     profile = load("profile.json")
     with_resume = "--with-resume" in sys.argv
     algo = load("algo.json")
+    plan = load("plan.json")
     godoc = load("go.json")
     cards = load("gmp-cards.json")
     NOTES = []
@@ -1020,10 +1064,11 @@ def main():
     page.append('<button class="active" data-tab="list">① 职位列表</button>')
     page.append('<button data-tab="req">② 技能要求</button>')
     page.append('<button data-tab="algo">③ 算法专题</button>')
-    page.append('<button data-tab="go">④ Go 深度</button>')
-    page.append('<button data-tab="notes">⑤ 记事本</button>')
+    page.append('<button data-tab="plan">④ 学习计划</button>')
+    page.append('<button data-tab="go">⑤ Go 深度</button>')
+    page.append('<button data-tab="notes">⑥ 记事本</button>')
     if resume.get("projects"):
-        page.append('<button data-tab="resume">⑥ 总简历能力池</button>')
+        page.append('<button data-tab="resume">⑦ 总简历能力池</button>')
     page.append("</div></div></nav><main>")
 
     # module 1
@@ -1216,13 +1261,92 @@ def main():
                     % (esc(f["k"]), esc(f["v"])))
     page.append("</div></div>")
 
-    page.append('<h2 class="sec">17 天刷题计划</h2>')
+    page.append('<h2 class="sec">17 天全量版（含工程手撕）</h2>')
+    page.append('<p class="hint">想要逐日清单（134 篇 Hot 100 + 打卡）见 <a href="#plan">④ 学习计划</a>。</p>')
     page.append('<div class="panel tight"><table class="algo"><thead><tr>'
                 '<th class="c">阶段</th><th>主题</th><th>怎么刷</th></tr></thead><tbody>')
     for d in algo.get("plan", []):
         page.append('<tr><td class="c mono">%s</td><td class="ttl">%s</td><td class="pt">%s</td></tr>'
                     % (esc(d["d"]), esc(d["t"]), esc(d["v"])))
     page.append("</tbody></table></div>")
+    page.append("</div></section>")
+
+    # module 4.5 —— 14 天学习计划（公开可见）
+    pmeta = plan.get("meta", {})
+    pdays = plan.get("days", [])
+    page.append('<section id="tab-plan" hidden><div class="wrap">')
+    page.append('<h2 class="sec">%s</h2>' % esc(pmeta.get("title", "学习计划")))
+    page.append('<p class="hint">%s<br><span style="opacity:.75">%s</span></p>'
+                % (esc(pmeta.get("subtitle", "")), esc(pmeta.get("note", ""))))
+    page.append('<div class="plan-top"><div class="plan-bar"><i id="planFill"></i></div>'
+                '<span class="plan-pct"><b id="planCount">0 / %d</b> · <span id="planPct">0%%</span></span>'
+                '<button id="planReset" class="plan-reset">重置进度</button>'
+                '<a class="plan-go" href="#algo">去刷题 →</a></div>' % int(pmeta.get("total", 0)))
+    page.append('<div class="plan-jump">')
+    for i in range(1, len(pdays) + 1):
+        page.append('<a href="#planday%d">%d</a>' % (i, i))
+    page.append('</div><div class="plan">')
+    for i, day in enumerate(pdays, 1):
+        items = day.get("items", [])
+        page.append('<article class="pday" id="planday%d">' % i)
+        page.append('<header><span class="pd-n">%s</span><h3>%s</h3>'
+                    '<span class="pd-meta">%d 篇 · %sh</span><span class="pd-count">0/%d</span></header>'
+                    % (esc(day.get("d", "")), esc(day.get("t", "")), len(items), esc(day.get("h", "")), len(items)))
+        page.append('<p class="pd-focus">%s</p><ul class="pitems">' % esc(day.get("focus", "")))
+        for it in items:
+            lc = it.get("lc") or ""
+            note = "https://codefun2000.com/codenote/hot100/%s" % it["pid"]
+            href = ("https://leetcode.cn/problems/%s/" % lc) if lc else note
+            label = "LeetCode" if lc else "原题"
+            star = '<em class="pstar">⭐</em>' if it.get("star") else ""
+            lock = '<span class="plock">未解锁</span>' if it.get("locked") else ""
+            extra = ('<a class="pi-note" href="%s" target="_blank" rel="noopener">解析</a>' % note) if lc else ""
+            page.append('<li class="pitem"><label class="pi-l"><input type="checkbox" data-k="%s">'
+                        '<span class="pi-t">%s%s</span></label>'
+                        '<span class="pi-x"><a href="%s" target="_blank" rel="noopener">%s</a>%s</span>%s</li>'
+                        % (esc(it["pid"]), star, esc(it.get("t", "")), href, label, extra, lock))
+        page.append('</ul></article>')
+    page.append('</div>')
+    page.append("""<script>
+(function(){
+  var root=document.getElementById('tab-plan'); if(!root) return;
+  var KEY='cs.plan14.v1';
+  var st={}; try{ st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ st={}; }
+  var boxes=[].slice.call(root.querySelectorAll('input[type=checkbox]'));
+  var total=boxes.length;
+  var fill=document.getElementById('planFill');
+  var cnt=document.getElementById('planCount');
+  var pct=document.getElementById('planPct');
+  function upd(){
+    var n=0; boxes.forEach(function(b){ if(b.checked) n++; });
+    if(fill) fill.style.width=(total? (n*100/total):0)+'%';
+    if(cnt) cnt.textContent=n+' / '+total;
+    if(pct) pct.textContent=Math.round(total? n*100/total:0)+'%';
+    [].forEach.call(root.querySelectorAll('.pday'),function(d){
+      var bs=[].slice.call(d.querySelectorAll('input[type=checkbox]'));
+      var c=bs.filter(function(b){return b.checked;}).length;
+      var e=d.querySelector('.pd-count'); if(e) e.textContent=c+'/'+bs.length;
+      d.classList.toggle('done', bs.length>0 && c===bs.length);
+    });
+  }
+  boxes.forEach(function(b){
+    var k=b.getAttribute('data-k');
+    b.checked=!!st[k];
+    b.addEventListener('change',function(){
+      if(b.checked) st[k]=1; else delete st[k];
+      try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){}
+      upd();
+    });
+  });
+  var r=document.getElementById('planReset');
+  if(r) r.addEventListener('click',function(){
+    if(!confirm('清空 14 天计划的打卡进度？')) return;
+    st={}; try{ localStorage.removeItem(KEY); }catch(e){}
+    boxes.forEach(function(b){ b.checked=false; }); upd();
+  });
+  upd();
+})();
+</script>""")
     page.append("</div></section>")
 
     # module 5 —— Go 深度（公开可见）
