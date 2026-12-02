@@ -59,6 +59,8 @@ h1{margin:12px 0 8px;font-size:34px;line-height:1.25;letter-spacing:-.02em}
 .lede{margin:0;color:var(--muted);font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .chip{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+a.banklink{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:13px;font-weight:600;color:var(--brand);text-decoration:none;padding:7px 14px;border-radius:999px;border:1px solid var(--brand);background:var(--card)}
+a.banklink:hover{background:var(--brand);color:#fff}
 .chip b{color:var(--ink);font-weight:600}
 
 /* stats */
@@ -1058,6 +1060,7 @@ def main():
     for t in profile.get("tags", []):
         page.append('<span class="chip">%s</span>' % esc(t))
     page.append("</div>")
+    page.append('<a class="banklink" href="interview-bank/index.html">面经题库 · 按岗位匹配 →</a>')
     page.append('<div class="stats">')
     for t in TIERS:
         page.append('<div class="stat %s"><div class="n">%d</div><div class="l">%s</div></div>' % (TIER_CLASS[t], len(grouped[t]), t))

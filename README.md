@@ -6,6 +6,8 @@
 
 **在线首页：https://inggg-enddd.github.io/career-search/**
 
+**面经题库（按岗位匹配）：https://inggg-enddd.github.io/career-search/interview-bank/**
+
 ## 概览
 
 | 指标 | 数值 |
@@ -874,4 +876,4 @@ python3 scripts/render.py   # 改完 data/*.json 后重渲染 README
 
 ---
 
-<sub>最后生成：2026-11-20 11:15</sub>
+<sub>最后生成：2026-12-03 00:07</sub>

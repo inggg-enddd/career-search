@@ -193,6 +193,8 @@ def main():
     lines.append("")
     lines.append("**在线首页：https://inggg-enddd.github.io/career-search/**")
     lines.append("")
+    lines.append("**面经题库（按岗位匹配）：https://inggg-enddd.github.io/career-search/interview-bank/**")
+    lines.append("")
     lines.append("## 概览")
     lines.append("")
     lines.append("| 指标 | 数值 |")
