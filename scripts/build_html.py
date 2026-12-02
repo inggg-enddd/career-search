@@ -415,10 +415,14 @@ tabs.forEach(b=>b.addEventListener('click',()=>{
 }));
 window.addEventListener('hashchange',()=>{
   const h=(location.hash||'').replace('#','');
-  if(['list','req','algo','plan','go','notes','resume'].includes(h)) showTab(h,true);
+  const t=h.indexOf('planday')===0?'plan':h;
+  if(['list','req','algo','plan','go','notes','resume'].includes(t)) showTab(t,false);
+  if(h.indexOf('planday')===0){const el=document.getElementById(h); if(el) el.scrollIntoView();}
 });
 const H=((location.hash||'').replace('#',''));
-showTab(['list','req','algo','plan','go','notes','resume'].includes(H)?H:'list',false);
+const HTAB=H.indexOf('planday')===0?'plan':H;
+showTab(['list','req','algo','plan','go','notes','resume'].includes(HTAB)?HTAB:'list',false);
+if(H.indexOf('planday')===0){const el=document.getElementById(H); if(el) el.scrollIntoView();}
 
 const q=document.getElementById('q');
 const goOnly=document.getElementById('goOnly');

@@ -1,7 +1,7 @@
 {
  "meta": {
   "title": "14 天 · Hot 100 速通计划",
-  "subtitle": "134 篇按依赖关系拆到每天，平均 10 篇、每天 5～6 小时",
+  "subtitle": "134 篇按依赖关系拆到每天，平均 10 篇、每天 4～6 小时；ACM 模板放最后一天",
   "note": "⭐ 为核心题（47 道），时间紧只保这些闭卷写出来；勾选进度保存在浏览器本地，换设备不同步。",
   "total": 134,
   "star": 47
@@ -9,9 +9,9 @@
  "days": [
   {
    "d": "Day 1",
-   "t": "准备：方法论 + ACM 模板",
-   "h": 5,
-   "focus": "先把输入输出、链表/二叉树读入构建敲一遍；方法论只记一条：15 分钟没思路就看题解，看完合上重写。",
+   "t": "方法论 + 哈希",
+   "h": 4,
+   "focus": "先花 10 分钟看方法论；今天只有哈希 6 题，把节奏跑起来。128 和 560 是分水岭，卡住就看题解。",
    "items": [
     {
      "t": "刷题方法论",
@@ -29,78 +29,6 @@
      "star": false,
      "locked": false
     },
-    {
-     "t": "A+B Problem（入门版）",
-     "pid": "P505",
-     "no": "",
-     "lc": "",
-     "star": false,
-     "locked": false
-    },
-    {
-     "t": "A+B Problem（长整型版）",
-     "pid": "P506",
-     "no": "",
-     "lc": "",
-     "star": false,
-     "locked": false
-    },
-    {
-     "t": "A+B+C... Problem（单行输入版）",
-     "pid": "P507",
-     "no": "",
-     "lc": "",
-     "star": false,
-     "locked": false
-    },
-    {
-     "t": "A+B+C... Problem（多行输入版）",
-     "pid": "P508",
-     "no": "",
-     "lc": "",
-     "star": false,
-     "locked": false
-    },
-    {
-     "t": "构建链表并输出",
-     "pid": "P509",
-     "no": "",
-     "lc": "",
-     "star": false,
-     "locked": false
-    },
-    {
-     "t": "完全二叉树的读入与构建",
-     "pid": "P510",
-     "no": "",
-     "lc": "",
-     "star": false,
-     "locked": false
-    },
-    {
-     "t": "普通二叉树的读入与构建",
-     "pid": "P511",
-     "no": "",
-     "lc": "",
-     "star": false,
-     "locked": false
-    },
-    {
-     "t": "图论的基础概念、输入与存储",
-     "pid": "P512",
-     "no": "",
-     "lc": "",
-     "star": false,
-     "locked": false
-    }
-   ]
-  },
-  {
-   "d": "Day 2",
-   "t": "哈希 + 普通数组",
-   "h": 5,
-   "focus": "重点：哈希表 O(1) 查找、前缀和。128 和 560 是分水岭，卡住就看题解。",
-   "items": [
     {
      "t": "使用基础",
      "pid": "P0018",
@@ -148,7 +76,15 @@
      "lc": "subarray-sum-equals-k",
      "star": true,
      "locked": false
-    },
+    }
+   ]
+  },
+  {
+   "d": "Day 2",
+   "t": "普通数组 + 双指针（上）",
+   "h": 5,
+   "focus": "前缀和 + 快慢/同向指针。76 最小覆盖子串第一次看不懂很正常，先记住「need/window + valid」这个结构。",
+   "items": [
     {
      "t": "数组技巧:189.轮转数组",
      "pid": "P14556",
@@ -188,15 +124,7 @@
      "lc": "product-of-array-except-self",
      "star": false,
      "locked": false
-    }
-   ]
-  },
-  {
-   "d": "Day 3",
-   "t": "双指针",
-   "h": 5,
-   "focus": "先快慢/同向，再相向。42 接雨水、15 三数之和放下午，第一次看不懂正常。",
-   "items": [
+    },
     {
      "t": "数组上的快慢指针:283.移动零",
      "pid": "P14544",
@@ -236,7 +164,15 @@
      "lc": "",
      "star": false,
      "locked": false
-    },
+    }
+   ]
+  },
+  {
+   "d": "Day 3",
+   "t": "双指针（下）+ 矩阵",
+   "h": 5,
+   "focus": "相向双指针三题连着做；矩阵记「原地标记 / 四边界」两招，48 旋转图像动手画一遍。",
+   "items": [
     {
      "t": "同向双指针:438.找到字符串中所有字母异位词",
      "pid": "P14549",
@@ -276,15 +212,7 @@
      "lc": "3sum",
      "star": true,
      "locked": false
-    }
-   ]
-  },
-  {
-   "d": "Day 4",
-   "t": "矩阵 + 栈",
-   "h": 5,
-   "focus": "矩阵记「原地标记 / 四边界」两招；单调栈只抓 739 和 84 两个模型。",
-   "items": [
+    },
     {
      "t": "矩阵:73.矩阵置零",
      "pid": "P14561",
@@ -316,7 +244,15 @@
      "lc": "search-a-2d-matrix-ii",
      "star": false,
      "locked": false
-    },
+    }
+   ]
+  },
+  {
+   "d": "Day 4",
+   "t": "栈 + 链表（上）",
+   "h": 5,
+   "focus": "栈先做 20/155，再上单调栈 739/84；链表用哑结点 + 画图，反转和相交今天必须闭卷写出来。",
+   "items": [
     {
      "t": "使用基础",
      "pid": "P0031",
@@ -380,15 +316,7 @@
      "lc": "largest-rectangle-in-histogram",
      "star": true,
      "locked": false
-    }
-   ]
-  },
-  {
-   "d": "Day 5",
-   "t": "链表（上）",
-   "h": 4,
-   "focus": "全部用哑结点 + 画图。反转、环、相交三类必须闭卷写出来。",
-   "items": [
+    },
     {
      "t": "链表:160.相交链表",
      "pid": "P0088",
@@ -404,7 +332,15 @@
      "lc": "reverse-linked-list",
      "star": true,
      "locked": false
-    },
+    }
+   ]
+  },
+  {
+   "d": "Day 5",
+   "t": "链表（中）+ 二叉树基础",
+   "h": 4,
+   "focus": "环、合并、删除三件套；顺便把二叉树的读入构建敲一遍，为明后天的递归铺垫。",
+   "items": [
     {
      "t": "链表:234.回文链表",
      "pid": "P0077",
@@ -444,15 +380,7 @@
      "lc": "add-two-numbers",
      "star": false,
      "locked": false
-    }
-   ]
-  },
-  {
-   "d": "Day 6",
-   "t": "链表（下）",
-   "h": 5,
-   "focus": "今天最难：25 K 个一组、23 合并 K 个、146 LRU。写不出先背结构，明早默写。",
-   "items": [
+    },
     {
      "t": "链表:19.删除链表的倒数第N个结点",
      "pid": "P0081",
@@ -461,6 +389,30 @@
      "star": false,
      "locked": false
     },
+    {
+     "t": "基础知识",
+     "pid": "P0039",
+     "no": "",
+     "lc": "",
+     "star": false,
+     "locked": false
+    },
+    {
+     "t": "面试手撕中二叉树的读入与构建",
+     "pid": "P0040",
+     "no": "",
+     "lc": "",
+     "star": false,
+     "locked": false
+    }
+   ]
+  },
+  {
+   "d": "Day 6",
+   "t": "链表（下）+ 技巧",
+   "h": 6,
+   "focus": "今天最硬：25 K 个一组、23 合并 K 个、146 LRU；技巧 5 题很快，287 判圈正好复用链表的快慢指针。",
+   "items": [
     {
      "t": "链表:24.两两交换链表中的节点",
      "pid": "P0082",
@@ -508,31 +460,55 @@
      "lc": "lru-cache",
      "star": true,
      "locked": false
+    },
+    {
+     "t": "异或技巧：LeetCode 136. 只出现一次的数字",
+     "pid": "P0055",
+     "no": "136",
+     "lc": "single-number",
+     "star": false,
+     "locked": false
+    },
+    {
+     "t": "摩尔投票法：LeetCode 169. 多数元素",
+     "pid": "P0056",
+     "no": "169",
+     "lc": "majority-element",
+     "star": false,
+     "locked": false
+    },
+    {
+     "t": "数组上的快慢指针：LeetCode 75. 颜色分类",
+     "pid": "P0057",
+     "no": "75",
+     "lc": "sort-colors",
+     "star": false,
+     "locked": false
+    },
+    {
+     "t": "思维题：LeetCode 31. 下一个排序",
+     "pid": "P0058",
+     "no": "31",
+     "lc": "next-permutation",
+     "star": false,
+     "locked": false
+    },
+    {
+     "t": "Floyd判圈法:LeetCode 287. 寻找重复数",
+     "pid": "P0059",
+     "no": "287",
+     "lc": "find-the-duplicate-number",
+     "star": false,
+     "locked": false
     }
    ]
   },
   {
    "d": "Day 7",
-   "t": "二叉树（上）+ 周复盘",
+   "t": "二叉树（上）",
    "h": 5,
-   "focus": "递归三要素：终止条件、本层做什么、返回值。晚上 1 小时重做本周错题。",
+   "focus": "递归三要素：终止条件、本层做什么、返回值。路径类（104/437/543/124）连着做，体会「返回给父亲什么」。",
    "items": [
-    {
-     "t": "基础知识",
-     "pid": "P0039",
-     "no": "",
-     "lc": "",
-     "star": false,
-     "locked": false
-    },
-    {
-     "t": "面试手撕中二叉树的读入与构建",
-     "pid": "P0040",
-     "no": "",
-     "lc": "",
-     "star": false,
-     "locked": false
-    },
     {
      "t": "遍历入门：94.二叉树的中序遍历",
      "pid": "P0075",
@@ -588,15 +564,7 @@
      "lc": "binary-tree-right-side-view",
      "star": false,
      "locked": false
-    }
-   ]
-  },
-  {
-   "d": "Day 8",
-   "t": "二叉树（下）",
-   "h": 6,
-   "focus": "构造类（105/114）和 BST（98/230）是面试高频；236 最近公共祖先要能口述。",
-   "items": [
+    },
     {
      "t": "树的性质:226. 翻转二叉树",
      "pid": "P0066",
@@ -604,7 +572,15 @@
      "lc": "invert-binary-tree",
      "star": true,
      "locked": false
-    },
+    }
+   ]
+  },
+  {
+   "d": "Day 8",
+   "t": "二叉树（下）",
+   "h": 6,
+   "focus": "构造类（105/114）和 BST（98/230）是面试高频；236 最近公共祖先要能口述；Trie 当模板记。",
+   "items": [
     {
      "t": "树的性质:101. 对称二叉树",
      "pid": "P0067",
@@ -1121,9 +1097,9 @@
   },
   {
    "d": "Day 14",
-   "t": "真题 + 技巧 + 总复盘",
-   "h": 4,
-   "focus": "真题按公司看；技巧 5 题很快。下午把 14 天错题按类型过一遍，标二刷清单。",
+   "t": "真题 + ACM 模式",
+   "h": 5,
+   "focus": "上午看公司真题，下午把 ACM 模板敲熟（A+B、链表/二叉树/图读入）——机考用得上；纯白板岗可只过一遍。",
    "items": [
     {
      "t": "华为-27秋招手撕真题",
@@ -1150,42 +1126,66 @@
      "locked": false
     },
     {
-     "t": "异或技巧：LeetCode 136. 只出现一次的数字",
-     "pid": "P0055",
-     "no": "136",
-     "lc": "single-number",
+     "t": "A+B Problem（入门版）",
+     "pid": "P505",
+     "no": "",
+     "lc": "",
      "star": false,
      "locked": false
     },
     {
-     "t": "摩尔投票法：LeetCode 169. 多数元素",
-     "pid": "P0056",
-     "no": "169",
-     "lc": "majority-element",
+     "t": "A+B Problem（长整型版）",
+     "pid": "P506",
+     "no": "",
+     "lc": "",
      "star": false,
      "locked": false
     },
     {
-     "t": "数组上的快慢指针：LeetCode 75. 颜色分类",
-     "pid": "P0057",
-     "no": "75",
-     "lc": "sort-colors",
+     "t": "A+B+C... Problem（单行输入版）",
+     "pid": "P507",
+     "no": "",
+     "lc": "",
      "star": false,
      "locked": false
     },
     {
-     "t": "思维题：LeetCode 31. 下一个排序",
-     "pid": "P0058",
-     "no": "31",
-     "lc": "next-permutation",
+     "t": "A+B+C... Problem（多行输入版）",
+     "pid": "P508",
+     "no": "",
+     "lc": "",
      "star": false,
      "locked": false
     },
     {
-     "t": "Floyd判圈法:LeetCode 287. 寻找重复数",
-     "pid": "P0059",
-     "no": "287",
-     "lc": "find-the-duplicate-number",
+     "t": "构建链表并输出",
+     "pid": "P509",
+     "no": "",
+     "lc": "",
+     "star": false,
+     "locked": false
+    },
+    {
+     "t": "完全二叉树的读入与构建",
+     "pid": "P510",
+     "no": "",
+     "lc": "",
+     "star": false,
+     "locked": false
+    },
+    {
+     "t": "普通二叉树的读入与构建",
+     "pid": "P511",
+     "no": "",
+     "lc": "",
+     "star": false,
+     "locked": false
+    },
+    {
+     "t": "图论的基础概念、输入与存储",
+     "pid": "P512",
+     "no": "",
+     "lc": "",
      "star": false,
      "locked": false
     }
