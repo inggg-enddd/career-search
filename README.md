@@ -8,6 +8,8 @@
 
 **面经题库（按岗位匹配）：https://inggg-enddd.github.io/career-search/interview-bank/**
 
+**后端 / Go / Agent / 手撕 面经精选（531 题，逐题带答案）：https://inggg-enddd.github.io/career-search/interview-bank/mianshidashi.html**
+
 ## 概览
 
 | 指标 | 数值 |
@@ -869,6 +871,8 @@ python3 scripts/render.py   # 改完 data/*.json 后重渲染 README
 ```
 
 - `data/jobs.json`：岗位池，唯一事实来源
+- `data/mianshidashi/questions.json`：面试大师面经题库筛选结果（1590 题逐题读过，保留 554 条 / 去重 531 道）
+- `scripts/build_mianshidashi.py`：重渲染 `interview-bank/mianshidashi.html`
 - `data/applications.json`：投递看板
 - 阶段枚举：待投 / 已投 / 简历过 / 一面 / 二面 / HR面 / 已挂 / Offer / 放弃
 - 来源等级：S 官方直读 · A 官方 ATS/猎头 · B 线索
