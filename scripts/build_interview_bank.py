@@ -10,6 +10,7 @@
 再按目标岗位（data/jobs.json 的 主投 / 冲刺）做题型匹配。
 """
 
+import hashlib
 import html
 import json
 import pathlib
@@ -19,7 +20,9 @@ from collections import Counter, OrderedDict
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BANK = ROOT / "data" / "interview-bank.json"
 JOBS = ROOT / "data" / "jobs.json"
+ANSWERS = ROOT / "data" / "interview-bank-answers.json"
 OUT = ROOT / "interview-bank" / "index.html"
+OUT_JS = ROOT / "interview-bank" / "answers.js"
 
 GROUPS = [
     ("AI 应用 / Agent 方向",
@@ -99,6 +102,125 @@ KWS = ["幂等", "降级", "兜底", "重试", "一致", "对账", "RAG", "召�
 
 TIER_ORDER = ["主投", "冲刺"]
 
+# 答案面板样式（放在 f-string 外面，避免 {{ }} 转义地狱）
+ANS_CSS = """
+.ansbtn{margin-left:8px;font-size:12px;line-height:1.6;padding:1px 9px;border:1px solid var(--line);
+  background:var(--chip);color:#4a4a52;border-radius:999px;cursor:pointer;vertical-align:1px;font-family:inherit}
+.ansbtn:hover{border-color:var(--accent);color:var(--accent)}
+.ansbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ansbtn.busy{opacity:.55;cursor:progress}
+.ansbox{margin-top:12px;padding:14px 16px;background:#fdfcfa;border:1px solid var(--line);
+  border-left:3px solid var(--accent);border-radius:10px;font-size:14px}
+.ansbox p{margin:0 0 10px;line-height:1.78}
+.ansbox .a-lead{font-weight:600;color:#20201f}
+.ansbox .a-h{font-size:12.5px;font-weight:600;color:var(--accent);letter-spacing:.04em;margin:14px 0 6px}
+.ansbox ol,.ansbox ul{margin:0;padding-left:20px}
+.ansbox li{margin:0 0 7px;line-height:1.72}
+.ansbox .a-meta{font-size:12px;color:var(--muted);margin:12px 0 0}
+"""
+
+# 答案面板交互（懒加载 answers.js）
+ANS_JS = """
+const ansPromises = {};
+function loadAns(cat) {
+  const file = (typeof ANS_FILES !== 'undefined') ? ANS_FILES[cat] : null;
+  if (!file) return Promise.reject(new Error('no shard for ' + cat));
+  if (ansPromises[cat]) return ansPromises[cat];
+  ansPromises[cat] = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = file;
+    s.onload = () => res(window.BANK_ANS || {});
+    s.onerror = () => rej(new Error(file + ' load failed'));
+    document.head.appendChild(s);
+  });
+  return ansPromises[cat];
+}
+function mk(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function renderAns(box, a) {
+  box.textContent = '';
+  if (a.skip) {
+    box.appendChild(mk('p', 'a-lead', '这道在面经原文里只是正文碎片，没有可回答的问题。'));
+    if (a.reason) box.appendChild(mk('p', 'a-meta', '原文：' + a.reason));
+    return;
+  }
+  if (a.lead) box.appendChild(mk('p', 'a-lead', a.lead));
+  (a.body || []).forEach(t => box.appendChild(mk('p', null, t)));
+  if ((a.steps || []).length) {
+    box.appendChild(mk('div', 'a-h', '怎么做'));
+    const ol = document.createElement('ol');
+    a.steps.forEach(s => {
+      const li = document.createElement('li');
+      li.appendChild(mk('b', null, (s.h || '') + '：'));
+      li.appendChild(document.createTextNode(s.p || ''));
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+  }
+  if ((a.mistakes || []).length) {
+    box.appendChild(mk('div', 'a-h', '常见错答'));
+    const ul = document.createElement('ul');
+    a.mistakes.forEach(m => ul.appendChild(mk('li', null, m)));
+    box.appendChild(ul);
+  }
+  if ((a.fu || []).length) {
+    box.appendChild(mk('div', 'a-h', '可能追问'));
+    const ol = document.createElement('ol');
+    a.fu.forEach(f => {
+      const li = document.createElement('li');
+      li.appendChild(mk('b', null, '问：'));
+      li.appendChild(document.createTextNode(f.q || ''));
+      li.appendChild(document.createElement('br'));
+      li.appendChild(mk('b', null, '答：'));
+      li.appendChild(document.createTextNode(f.a || ''));
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+  }
+  if ((a.tags || []).length) box.appendChild(mk('p', 'a-meta', a.tags.join(' · ')));
+}
+document.addEventListener('click', async e => {
+  const btn = e.target.closest('.ansbtn');
+  if (!btn) return;
+  const li = btn.closest('li.q');
+  const box = li.querySelector('.ansbox');
+  if (!box.hidden) {
+    box.hidden = true;
+    btn.classList.remove('on');
+    btn.textContent = '答案';
+    return;
+  }
+  btn.classList.add('busy');
+  const sec = li.closest('section.cat');
+  let data;
+  try {
+    data = await loadAns(sec ? sec.dataset.cat : '');
+  } catch (err) {
+    box.hidden = false;
+    box.textContent = '';
+    box.appendChild(mk('p', 'a-meta', '答案文件加载失败：本地用 file:// 打开会被浏览器拦截，请用 http 服务访问。'));
+    btn.classList.remove('busy');
+    return;
+  }
+  btn.classList.remove('busy');
+  const a = data[li.dataset.qid];
+  if (!a) {
+    box.hidden = false;
+    box.textContent = '';
+    box.appendChild(mk('p', 'a-meta', '这道题暂时没有答案。'));
+    return;
+  }
+  box.hidden = false;
+  btn.classList.add('on');
+  btn.textContent = '收起';
+  renderAns(box, a);
+});
+"""
+
 # JD 里的写法 → 题库里的说法（只影响统计口径与展示，不影响分类）
 KW_ALIAS = {"Golang": "Go", "golang": "Go", "Kubernetes": "K8s", "k8s": "K8s",
             "Docker": "容器", "LLM": "大模型", "Agent": "Agent", "MCP": "MCP"}
@@ -124,6 +246,18 @@ def short_title(t, n=24):
 
 def dedupe_key(q):
     return re.sub(r"[\s，。,.？?！!、（）：:；;“”\"'’]", "", q).lower()[:48]
+
+
+def qid_of(q):
+    """与 scripts/make_answer_tasks.py 完全一致的稳定 id。"""
+    return "a" + hashlib.sha1(dedupe_key(q).encode()).hexdigest()[:10]
+
+
+def load_answers():
+    if not ANSWERS.exists():
+        return {}, {}
+    d = json.loads(ANSWERS.read_text())
+    return d.get("answers") or {}, d.get("skipped") or {}
 
 
 def load_bank():
@@ -152,6 +286,36 @@ def company_of(job_company, question_companies):
 
 def main():
     meta, rows = load_bank()
+    answers, skipped = load_answers()
+
+    payload, cat_of = {}, {}
+    for qid, a in answers.items():
+        payload[qid] = {"skip": False,
+                        **{k: a.get(k) for k in ("lead", "body", "steps", "mistakes", "fu", "tags")}}
+        cat_of[qid] = a.get("cat") or "未分类"
+    for qid, s in skipped.items():
+        payload[qid] = {"skip": True, "reason": s.get("reason", "")}
+        cat_of[qid] = s.get("cat") or "未分类"
+
+    # 答案按分类拆文件：点开某分类第一道题时才下载那一份，避免首屏拖 10MB
+    by_cat = {}
+    for qid, rec in payload.items():
+        by_cat.setdefault(cat_of[qid], {})[qid] = rec
+    files = {}
+    for stale in OUT.parent.glob("answers-*.js"):
+        stale.unlink()
+    for i, (cat, recs) in enumerate(sorted(by_cat.items()), 1):
+        name = f"answers-{i:02d}.js"
+        files[cat] = name
+        (OUT.parent / name).write_text(
+            "Object.assign(window.BANK_ANS||(window.BANK_ANS={})," +
+            json.dumps(recs, ensure_ascii=False, separators=(",", ":")) + ");\n",
+            encoding="utf-8")
+    if OUT_JS.exists():
+        OUT_JS.unlink()
+    total_bytes = sum((OUT.parent / n).stat().st_size for n in files.values())
+    print("written", len(files), "answer shards,", total_bytes, "bytes |",
+          "answers", len(answers), "| skipped", len(skipped))
     jobs = load_jobs()
 
     # 公司识别
@@ -261,12 +425,17 @@ def main():
                 comps.append(f'<span class="src">{esc(s["company"])}</span>')
             cnt = f'<span class="cnt">×{g["count"]}</span>' if g["count"] > 1 else ""
             titles = " ｜ ".join(short_title(s["title"]) for s in g["sources"][:3])
+            qid = qid_of(g["q"])
+            badge = ("ans" if qid in answers else ("skip" if qid in skipped else "none"))
+            btn = ('<button class="ansbtn" type="button">答案</button>'
+                   if badge != "none" else "")
             out.append(
-                f'<li class="q" data-text="{esc(g["q"])}" '
+                f'<li class="q" data-qid="{qid}" data-ans="{badge}" data-text="{esc(g["q"])}" '
                 f'data-comp="{esc(" ".join(s["company"] for s in g["sources"]))}">'
                 f'<div class="qnum">{i}</div>'
-                f'<div class="qbody"><div class="qtext">{esc(g["q"])}{cnt}</div>'
+                f'<div class="qbody"><div class="qtext">{esc(g["q"])}{cnt}{btn}</div>'
                 f'<div class="qmeta">{"".join(comps)}<span class="srctitle">{esc(titles)}</span></div>'
+                f'<div class="ansbox" hidden></div>'
                 f"</div></li>")
         return "".join(out)
 
@@ -317,6 +486,8 @@ def main():
         f"<b>{esc(g)}</b> {sum(len(cats[c]) for c in gc if cats.get(c))} 题"
         for g, gc, _ in GROUPS if any(cats.get(c) for c in gc))
     top_comps = "，".join(f"{k} {v}" for k, v in comp_counter.most_common(12))
+
+    ANS_FILES_JSON = json.dumps(files, ensure_ascii=False, separators=(",", ":"))
 
     doc = f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -408,6 +579,7 @@ li.q:hover{{border-color:#d9d4cb}}
 .hidden{{display:none !important}}
 footer{{border-top:1px solid var(--line);margin-top:20px;padding-top:18px;font-size:12.5px;color:var(--muted);line-height:1.8}}
 @media (max-width:900px){{.layout{{grid-template-columns:1fr}}aside{{display:none}}.jgrid{{grid-template-columns:1fr}}h1{{font-size:26px}}}}
+{ANS_CSS}
 @media print{{.toolbar,aside,.chart,.jobs{{display:none}}body{{background:#fff}}li.q{{break-inside:avoid;box-shadow:none}}}}
 </style>
 </head>
@@ -424,6 +596,7 @@ footer{{border-top:1px solid var(--line);margin-top:20px;padding-top:18px;font-s
       <div class="stat"><b>{total_q}</b><span>去重后题目</span></div>
       <div class="stat"><b>{len(cat_counts)}</b><span>考点分类</span></div>
       <div class="stat"><b>{notes_with_q}</b><span>含题笔记</span></div>
+      <div class="stat"><b>{len(answers)}</b><span>带答案</span></div>
       <div class="stat"><b>{len([j for j in jobs if j.get('tier') in TIER_ORDER])}</b><span>匹配岗位</span></div>
     </div>
     <a class="back" href="../index.html">← 返回岗位池首页</a>
@@ -459,6 +632,7 @@ footer{{border-top:1px solid var(--line);margin-top:20px;padding-top:18px;font-s
       <button class="tbtn" id="btnAll">全部</button>
       <select id="comp"><option value="">全部公司/岗位</option></select>
       <button class="tbtn" id="btnFreq">只看高频（≥2 次）</button>
+      <button class="tbtn" id="btnAns">只看有答案</button>
       <span id="hits"></span>
     </div>
   </div>
@@ -490,6 +664,7 @@ const search = document.getElementById('search');
 const compSel = document.getElementById('comp');
 const hits = document.getElementById('hits');
 let freqOnly = false;
+let ansOnly = false;
 
 [...new Set(qs.flatMap(el => (el.dataset.comp || '').split(' ').filter(c => c && c !== '未标注')))].sort()
   .forEach(c => {{ const o = document.createElement('option'); o.value = c; o.textContent = c; compSel.appendChild(o); }});
@@ -500,8 +675,9 @@ function apply() {{
   qs.forEach(el => {{
     const txt = (el.dataset.text || '').toLowerCase() + ' ' + (el.dataset.comp || '').toLowerCase();
     const freqOk = !freqOnly || !!el.querySelector('.cnt');
+    const ansOk = !ansOnly || el.dataset.ans === 'ans';
     const compOk = !compSel.value || (el.dataset.comp || '').split(' ').includes(compSel.value);
-    const ok = (!kw || txt.includes(kw)) && freqOk && compOk;
+    const ok = (!kw || txt.includes(kw)) && freqOk && compOk && ansOk;
     el.classList.toggle('hidden', !ok);
     if (ok) shown++;
   }});
@@ -509,7 +685,8 @@ function apply() {{
     const any = [...sec.querySelectorAll('li.q')].some(el => !el.classList.contains('hidden'));
     sec.classList.toggle('hidden', !any);
   }});
-  hits.textContent = (kw || freqOnly || compSel.value) ? `命中 ${{shown}} 题` : `共 ${{qs.length}} 题`;
+  hits.textContent = (kw || freqOnly || ansOnly || compSel.value)
+    ? `命中 ${{shown}} 题` : `共 ${{qs.length}} 题`;
 }}
 
 function jumpToCat(name) {{
@@ -525,9 +702,13 @@ compSel.addEventListener('change', apply);
 document.getElementById('btnFreq').addEventListener('click', e => {{
   freqOnly = !freqOnly; e.target.classList.toggle('on', freqOnly); apply();
 }});
+document.getElementById('btnAns').addEventListener('click', e => {{
+  ansOnly = !ansOnly; e.target.classList.toggle('on', ansOnly); apply();
+}});
 document.getElementById('btnAll').addEventListener('click', () => {{
-  search.value = ''; freqOnly = false; compSel.value = '';
+  search.value = ''; freqOnly = false; ansOnly = false; compSel.value = '';
   document.getElementById('btnFreq').classList.remove('on');
+  document.getElementById('btnAns').classList.remove('on');
   apply();
   document.querySelectorAll('.navbtn').forEach(b => b.classList.remove('active'));
 }});
@@ -548,12 +729,17 @@ document.querySelectorAll('.jchip').forEach(b => b.addEventListener('click', () 
 }}));
 apply();
 </script>
+<script>
+const ANS_FILES = {ANS_FILES_JSON};
+{ANS_JS}
+</script>
 </body>
 </html>"""
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(doc, encoding="utf-8")
     print("written", OUT, OUT.stat().st_size, "bytes")
+
     print("questions", total_q, "| categories", len(cat_counts),
           "| jobs matched", len([j for j in jobs if j.get("tier") in TIER_ORDER]))
 

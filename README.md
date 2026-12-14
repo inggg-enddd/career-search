@@ -6,7 +6,7 @@
 
 **在线首页：https://inggg-enddd.github.io/career-search/**
 
-**面经题库（按岗位匹配）：https://inggg-enddd.github.io/career-search/interview-bank/**
+**面经题库（按岗位匹配，1854 题逐题可展开答案）：https://inggg-enddd.github.io/career-search/interview-bank/**
 
 **后端 / Go / Agent / 手撕 面经精选（531 题，逐题带答案）：https://inggg-enddd.github.io/career-search/interview-bank/mianshidashi.html**
 
@@ -873,6 +873,11 @@ python3 scripts/render.py   # 改完 data/*.json 后重渲染 README
 - `data/jobs.json`：岗位池，唯一事实来源
 - `data/mianshidashi/questions.json`：面试大师面经题库筛选结果（1590 题逐题读过，保留 554 条 / 去重 531 道）
 - `scripts/build_mianshidashi.py`：重渲染 `interview-bank/mianshidashi.html`
+- `data/interview-bank-answers.json`：1854 道题库题的逐题答案（lead / body / steps / mistakes / fu），由 `data/bank-answers/` 分批生成后用 `scripts/merge_bank_answers.py` 合并
+- `data/bank-answers/PROMPT.md`：答案生成规范（schema、密度、反幻觉、复合题拆解、碎片题跳过）
+- `scripts/make_answer_tasks.py`：题库 → 6 题一组的生成任务（去重、排除 Java、复合题拆 sub、碎片题打标）
+- `scripts/pending_batches.py` / `scripts/answer_report.py`：断点续跑清单 / 覆盖率与字数质检
+- `interview-bank/answers.js`：页面按需加载的答案数据，`scripts/build_interview_bank.py` 生成；不点开「答案」就不下载
 - `data/applications.json`：投递看板
 - 阶段枚举：待投 / 已投 / 简历过 / 一面 / 二面 / HR面 / 已挂 / Offer / 放弃
 - 来源等级：S 官方直读 · A 官方 ATS/猎头 · B 线索
