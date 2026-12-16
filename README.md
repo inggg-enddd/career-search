@@ -8,6 +8,8 @@
 
 **面经题库（按岗位匹配，1854 题逐题可展开答案）：https://inggg-enddd.github.io/career-search/interview-bank/**
 
+**非 AI · 四模块备考（剔除 911 道 AI 题，只留 Go / 分布式 / 系统设计 / 算法）：https://inggg-enddd.github.io/career-search/prep/**
+
 **后端 / Go / Agent / 手撕 面经精选（531 题，逐题带答案）：https://inggg-enddd.github.io/career-search/interview-bank/mianshidashi.html**
 
 ## 概览
@@ -878,6 +880,7 @@ python3 scripts/render.py   # 改完 data/*.json 后重渲染 README
 - `scripts/make_answer_tasks.py`：题库 → 6 题一组的生成任务（去重、排除 Java、复合题拆 sub、碎片题打标）
 - `scripts/pending_batches.py` / `scripts/answer_report.py`：断点续跑清单 / 覆盖率与字数质检
 - `interview-bank/answers.js`：页面按需加载的答案数据，`scripts/build_interview_bank.py` 生成；不点开「答案」就不下载
+- `scripts/build_prep4.py`：重渲染 `prep/index.html`（非 AI 四模块，剔除 AI 题 + 只收有答案的题）
 - `data/applications.json`：投递看板
 - 阶段枚举：待投 / 已投 / 简历过 / 一面 / 二面 / HR面 / 已挂 / Offer / 放弃
 - 来源等级：S 官方直读 · A 官方 ATS/猎头 · B 线索
@@ -885,4 +888,4 @@ python3 scripts/render.py   # 改完 data/*.json 后重渲染 README
 
 ---
 
-<sub>最后生成：2026-12-03 00:07</sub>
+<sub>最后生成：2026-12-17 01:06</sub>

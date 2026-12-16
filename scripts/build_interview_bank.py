@@ -600,6 +600,7 @@ footer{{border-top:1px solid var(--line);margin-top:20px;padding-top:18px;font-s
       <div class="stat"><b>{len([j for j in jobs if j.get('tier') in TIER_ORDER])}</b><span>匹配岗位</span></div>
     </div>
     <a class="back" href="../index.html">← 返回岗位池首页</a>
+    <a class="back" href="../prep/index.html">非 AI · 四模块备考 →</a>
   </header>
 
   <div class="summary">
